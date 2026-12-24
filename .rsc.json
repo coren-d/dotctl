@@ -49,6 +49,7 @@
   "catalogVersion": "5.1.1",
   "tier": null,
   "optOuts": [
+    "knowledge-sync",
     "trunk-open"
   ],
   "gitPermissions": true,
