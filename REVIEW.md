@@ -3,7 +3,7 @@
 This document is subordinate to the constitution (`governance/constitution.md`). It cannot add an
 exception that weakens a constitutional guarantee; where the two disagree, the constitution wins
 and the conflict blocks the change (principle 29). Principle numbers below refer to constitution
-`v1.0.0 (proposed)`.
+`v1.0.0`.
 
 ## 1. Purpose of human review
 

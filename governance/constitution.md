@@ -3,15 +3,15 @@ type: constitution
 title: dotctl — Constitution
 description: The non-negotiable principles every rsc-sdd phase obeys.
 tags: [sdd, constitution]
-timestamp: 2026-12-24T18:15:00Z
+timestamp: 2026-12-24T18:25:27Z
 topic: sdd
-status: draft
-version: v1.0.0 (proposed)
+status: ratified
+version: v1.0.0
 ---
 
 # dotctl — Constitution
 
-> Version: v1.0.0 (proposed, not ratified) · Ratified: — · Last amended: 2026-12-24
+> Version: v1.0.0 · Ratified: 2026-12-24 · Last amended: 2026-12-24
 > The non-negotiable principles every rsc-sdd phase obeys. The authoritative copy is
 > `governance/constitution.md` in Git; `02-DOCS/wiki/sdd/constitution.md` is a mirror (principle 30).
 > Stack mechanics will live in `02-DOCS/wiki/stack/*` once a stack exists; this file ratifies the
@@ -149,11 +149,12 @@ Detail and rationale: [[decisions/security-rules]].
     approval (see `REVIEW.md`): the USB source and protected files; integrity verification and
     hash-verification mechanisms; credential loading and handling; destination writes; backups;
     rollback and recovery; concurrency and TOCTOU protection; CI/CD and releases; signature
-    verification and the list of authorized signing identities; the source integrity lockfile, the mechanism that generates or updates it, the
-    approval of new hashes and the controls that approve new versions of it; security controls;
-    the constitution; governance policies; agent authorizations and execution policies; and any
-    mechanism that enforces one of these controls, which gets the same review level as the
-    control it protects. No agent approves hashes it generated or bypasses human review.
+    verification and the list of authorized signing identities; the source integrity lockfile, the
+    mechanism that generates or updates it, the approval of new hashes and the controls that
+    approve new versions of it; security controls; the constitution; governance policies; agent
+    authorizations and execution policies; and any mechanism that enforces one of these controls,
+    which gets the same review level as the control it protects. No agent approves hashes it
+    generated or bypasses human review.
 
 ## 6. Governance & knowledge
 
@@ -182,9 +183,8 @@ Detail and rationale: [[decisions/security-rules]].
     recorded in `governance/decisions.md`. `02-DOCS/wiki/sdd/decisions.md` is the working journal
     of the rsc skills and has no normative authority. Version-controlled normative documents are
     the source of authority; RSC Brain is memory and context and cannot replace or modify a
-    normative decision. Decision records keep their
-    history: a revoked or superseded decision is marked by a new entry, never by rewriting the
-    old one.
+    normative decision. Decision records keep their history: a revoked or superseded decision is
+    marked by a new entry, never by rewriting the old one.
 
 ## 7. Amendments
 
@@ -226,9 +226,9 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 | D14 | Destination confinement; duplicate destinations rejected; no execution; no root | 14 | A | Pending |
 | D15 | Recovery and rollback; partial failures reported, never reported as success | 15 | A, R | Pending |
 | D16 | Concurrency and TOCTOU protection | 16 | A, R | Pending |
-| D17 | On a branch, merged via PR | 17 | A | Not verified (branch protection unknown) |
+| D17 | On a branch, merged via PR | 17 | A | Implemented (branch protection on master: pull request required) |
 | D18 | Gitmoji + Conventional Commits | 18 | A | Implemented (rsc hook, local) |
-| D19 | Commits and release tags signed and verified against authorized identities | 19 | A, E | Partly implemented (local signing); branch protection not verified; identity list and tag signing pending |
+| D19 | Commits and release tags signed and verified against authorized identities | 19 | A, E | Implemented for commit signing (branch protection requires signed commits; identities listed in `governance/authorized-signers.md`); release tag signing pending |
 | D20 | Human authorship, no AI attribution | 20 | R | Documented |
 | D21 | Protected files: USB only, verified before mutation, restrictive permissions, backups confined and retained | 21-23 | A, R | Pending |
 | D22 | Remote sources: immutable commits, authorized signed refs, TLS on | 24 | A | Pending |
@@ -253,3 +253,4 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 | 2026-12-24 | v1.0.0 (proposed) | Wording: 16 accepts platform-signed merge commits and enforces via branch protection; 22 says "never persists" source credentials and defers protected files that contain credentials to 18-20. | Requested by the user: resolves the merge-signing gap and the overlap between 22 and protected files. |
 | 2026-12-24 | v1.0.0 (proposed) | Constitutional review before ratification. Authoritative copy moved to `governance/constitution.md` in Git, wiki copy becomes a mirror (new 30). Rewritten: 3 (dependency reproducibility), 9 (preflight), 10 (dry run), 11 (recoverable backups), 12 (per-file atomicity), 13 (idempotency conditions), 14 (no source precedence), 19 (signatures, tags, authorized identities), 20 (internal traceability), 21-23 (protected files), 24-25 (remote sources and source integrity lockfile), 26-28 (credentials, leakage, always-human areas), 32 (decisions in `governance/decisions.md`). New: 7 (security testing), 15 (recovery and rollback), 16 (concurrency and filesystem safety), 29 (constitutional authority), 31 (agent governance), 33 (amendments). Renumbered 1-33; correspondence with the previous numbering in `governance/decisions.md` (DR-008). Definition of Done rewritten with control types and enforcement state. | Requested by the user before the first ratification; binding decisions DR-002 to DR-007 in `governance/decisions.md`. Version unchanged. |
 | 2026-12-24 | v1.0.0 (proposed) | Review adjustments: 19 and 28 point to `governance/authorized-signers.md` (an always-human area); 30 no longer covers a mirror of decisions; 32 gives normative effect only to `governance/decisions.md`, changed only through a pull request, and states that `02-DOCS/wiki/sdd/decisions.md` has no authority. | Requested by the user at Checkpoint B (DR-009, DR-011). Version unchanged. |
+| 2026-12-24 | v1.0.0 | **Ratified.** The maintainer (Coren) ratified constitution v1.0.0 explicitly on 2026-12-24 ("Ratifico la constitución v1.0.0."). Status set to ratified; "(proposed)" removed. Definition of Done enforcement updated: D17 and D19 (commit signing) implemented by classic branch protection on `master`, applied and verified by the maintainer with the coren-d account on 2026-12-24 19:27 CET (pull request required, 0 approving reviews; signed commits required; enforced for admins; no force pushes or deletions; merge commit and squash allowed, rebase disabled); release tag signing still pending. Principles 28 and 32 re-wrapped, text unchanged. | Explicit human ratification (principle 33). |
