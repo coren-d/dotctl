@@ -142,29 +142,32 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
   in `governance/authorized-signers.md`, an always-human area (principle 28). The list starts empty;
   only the maintainer fills it.
 
-## DR-012 — Automatic knowledge-sync pushes to `rsc/knowledge`
+## DR-012 — Automatic knowledge-sync pushes to `rsc/knowledge` are turned off
 
-- **Date:** 2026-12-24 · **Status:** Proposed — awaiting the maintainer's decision
-- **Context (observed in `.rsc/knowledge-sync.mjs`, rsc 5.1.1):** at the end of each agent turn,
-  knowledge-sync commits changes in `01-TOOLS/` (except `_TEMPLATE/`), `02-DOCS/attachments/` and the
-  non-`.md` files under `02-DOCS/wiki/` (at most 200 files per run), and pushes them to the remote
-  branch `rsc/knowledge` with `[skip ci]`.
-  - **Account:** it pushes to `origin`, i.e. through the SSH alias `coren.github.com`, with the key
-    that alias uses.
-  - **Signatures:** the copies on `rsc/knowledge` are built with `git commit-tree`, which does not
-    sign even with `commit.gpgsign=true` (verified with a probe commit on 2026-12-24). On a working
-    branch that is not the closed trunk, it also commits on that branch with
-    `git commit --no-verify`, which is signed but skips Git hooks.
-  - **Content:** tool folders and attachments the team shares; never the wiki pages, which go to RSC
-    Brain. Nothing has been pushed yet: `rsc/knowledge` does not exist on the remote.
-- **Conflicts with the constitution:** unsigned commits on the remote (principle 19); pushes without
-  explicit human approval (principle 31); automatic commits on working branches.
-- **Options (not decided):**
-  1. Turn it off: `npx @ericrisco/rsc@5.1.1 knowledge-sync off` (writes `.rsc/.no-knowledge-sync`;
-     rsc asks to commit `.rsc.json` so the team shares the decision). Sharing `01-TOOLS/` then goes
-     through ordinary pull requests.
-  2. Bounded exception: keep it only for `rsc/knowledge`, which never merges into `master`, carries
-     no code, secrets or protected content, and is excluded from the always-human areas, accepting
-     unsigned commits there. Requires a constitutional amendment, because principles 19 and 31 have
-     no exception today.
-- **Recommendation:** option 1 until rsc signs those commits.
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Context (observed in `.rsc/knowledge-sync.mjs`, rsc 5.1.1):** knowledge-sync shared `01-TOOLS/`
+  (except `_TEMPLATE/`), `02-DOCS/attachments/` and the non-`.md` files under `02-DOCS/wiki/` through
+  the remote branch `rsc/knowledge`, with `[skip ci]`, pushing to `origin` (SSH alias
+  `coren.github.com`) at the end of each agent turn. Nothing had been pushed: `rsc/knowledge` did
+  not exist on the remote.
+  - **Unsigned commits:** the copies on `rsc/knowledge` were built with `git commit-tree`, which does
+    not sign even with `commit.gpgsign=true` (verified with a probe commit on 2026-12-24).
+  - **`git commit --no-verify` on the working branch**, in two places:
+    1. `commitLocal()` (line 412), at the end of each turn: the agent's own changes in the shared
+       folders, when not on a closed default branch and with no other uncommitted work;
+    2. `applyIncoming()` (line 692), before each message: files arriving from
+       `origin/rsc/knowledge`, committed as `📥 docs(auto): sync desde rsc/knowledge`.
+  - **Conflicts with the constitution:** unsigned commits on the remote (principle 19) and pushes
+    without explicit human approval (principle 31). rsc has no finer switch than turning it off.
+- **Decision:** knowledge-sync is turned off with `rsc knowledge-sync off`, which writes
+  `.rsc/.no-knowledge-sync` and records `knowledge-sync` in the `optOuts` of `.rsc.json`
+  (commit `9d10e87`). Sharing `01-TOOLS/` and attachments goes through ordinary pull requests.
+- **Not affected:** the synchronization of the wiki pages (`02-DOCS/wiki/**/*.md`) with RSC Brain
+  stays active. It runs before the opt-out check (`onTurn()` calls `brainTurn()` first;
+  `onRequest()` calls `brainRequest()` before `gitRequest()`), and `.rsc/brain-store.mjs` never
+  reads the opt-out marker. The message printed by `knowledge-sync off` ("02-DOCS/ no longer sync")
+  is inaccurate on this point.
+- **Alternative rejected:** a bounded exception for `rsc/knowledge`, which would have required a
+  constitutional amendment to principles 19 and 31.
+- **Revisit when:** rsc signs the commits it creates and offers a switch that avoids
+  `--no-verify` commits on working branches.
