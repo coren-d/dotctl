@@ -174,7 +174,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-013 — Definition of Done and Amendment log move to their own governance files
 
-- **Date:** 2026-12-25 · **Status:** Proposed — awaiting the maintainer's ratification of v1.0.1
+- **Date:** 2026-12-25 · **Status:** Accepted — ratified by the maintainer as PATCH v1.0.1 on 2026-12-25
 - **Context:** RSC Brain reports the wiki mirror `02-DOCS/wiki/sdd/constitution.md` as too long
   (21,804 characters). The mirror cannot be shortened in the wiki or in RSC Brain: principle 30
   requires it to match `governance/constitution.md` and REVIEW.md §4.3 updates it only from Git
