@@ -22,10 +22,10 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 | D2 | Works and is tested on macOS and Linux | 2 | A | Pending |
 | D3 | Dependencies reproducible; lockfiles committed | 3 | A | Pending |
 | D4 | TDD: a failing test precedes each behaviour change | 4 | E, R | Documented |
-| D5 | Line coverage ≥ 90 % on changed code | 5 | A | Pending |
+| D5 | Line coverage ≥ 90 % on changed code (Cobertura profile checked by `diff-cover`) | 5 | A | Pending |
 | D6 | No real personal resources in tests | 6 | A, R | Pending |
 | D7 | Security-critical integration, regression and adversarial tests | 7 | A, R | Pending |
-| D8 | Formatter and linter clean | 8 | A | Pending |
+| D8 | Formatter and linter clean (`gofmt`, `golangci-lint`) | 8 | A | Pending |
 | D9 | Manifest validation and preflight finish before any mutation | 9 | A | Pending |
 | D10 | Dry run is inert and matches apply under the same inputs and state | 10 | A | Pending |
 | D11 | Recoverable backup before any destructive operation | 11 | A | Pending |
@@ -39,7 +39,7 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 | D19 | Commits and release tags signed and verified against authorized identities | 19 | A, E | Implemented for commit signing (branch protection requires signed commits; identities listed in `governance/authorized-signers.md`); release tag signing pending |
 | D20 | Human authorship, no AI attribution | 20 | R | Documented |
 | D21 | Protected files: USB only, verified before mutation, restrictive permissions, backups confined and retained | 21-23 | A, R | Pending |
-| D22 | Remote sources: immutable commits, authorized signed refs, TLS on | 24 | A | Pending |
+| D22 | Remote sources: pinned commit or authorized signed ref; pinned commits never changed by dotctl; SHA-256 Git repositories rejected in preflight; TLS on | 24 | A | Pending |
 | D23 | Source integrity lockfile verification | 25 | A | Pending |
 | D24 | Lockfile changes approved by a human; no self-approved hashes | 25, 28, 31 | H | Documented (`REVIEW.md`); lockfile not yet specified |
 | D25 | Credentials only from authorized sources, never persisted | 26 | A, R | Pending |
