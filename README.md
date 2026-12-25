@@ -62,7 +62,7 @@ The format is not final.
 
 The implementation language has not been chosen yet. Build and usage instructions will be added with the first working command.
 
-The project's rules are in [`governance/constitution.md`](governance/constitution.md) and its decisions in [`governance/decisions.md`](governance/decisions.md). How changes are reviewed: [`REVIEW.md`](REVIEW.md).
+The project's rules are in [`governance/constitution.md`](governance/constitution.md) (with its [Definition of Done](governance/definition-of-done.md) and [amendment log](governance/amendment-log.md)) and its decisions in [`governance/decisions.md`](governance/decisions.md). How changes are reviewed: [`REVIEW.md`](REVIEW.md).
 
 ## License
 

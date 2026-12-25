@@ -171,3 +171,21 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
   constitutional amendment to principles 19 and 31.
 - **Revisit when:** rsc signs the commits it creates and offers a switch that avoids
   `--no-verify` commits on working branches.
+
+## DR-013 — Definition of Done and Amendment log move to their own governance files
+
+- **Date:** 2026-12-25 · **Status:** Proposed — awaiting the maintainer's ratification of v1.0.1
+- **Context:** RSC Brain reports the wiki mirror `02-DOCS/wiki/sdd/constitution.md` as too long
+  (21,804 characters). The mirror cannot be shortened in the wiki or in RSC Brain: principle 30
+  requires it to match `governance/constitution.md` and REVIEW.md §4.3 updates it only from Git
+  after a merge.
+- **Decision (proposed):** the Definition of Done moves verbatim to
+  `governance/definition-of-done.md` and the Amendment log to `governance/amendment-log.md`. The
+  constitution keeps principles 1-33, links both files and states that they remain part of it,
+  change only by ratified amendment and fall under the always-human areas. Principle 33 points to
+  the log file. Proposed as PATCH (v1.0.1): no guarantee, control or enforcement state changes.
+- **Alternatives rejected:** splitting or shortening the page in RSC Brain (breaks principle 30);
+  leaving the warning as it is.
+- **Consequences:** the mirror drops to about 15,000 characters. The two new files are not mirrored;
+  rsc skills that read only `02-DOCS/wiki/sdd/constitution.md` find the Definition of Done through
+  the link to `governance/`. `REVIEW.md` §3, §4.2 and §9 point to the new files.

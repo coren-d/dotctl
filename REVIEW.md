@@ -43,7 +43,7 @@ A change touching any of these areas never merges without a person's review **an
 | Authorized signing identities | `governance/authorized-signers.md` |
 | CI/CD and releases | Pending definition (no CI exists yet) |
 | Security controls | Pending definition |
-| Constitution and governance policies | `governance/constitution.md`, `governance/decisions.md`, `REVIEW.md` |
+| Constitution and governance policies | `governance/constitution.md`, `governance/definition-of-done.md`, `governance/amendment-log.md`, `governance/decisions.md`, `REVIEW.md` |
 | Agent authorizations and execution policies | `.claude/`, `.rsc.json` and the rsc harness configuration (changes to these also follow principle 31) |
 | Any mechanism that enforces one of these controls | Same review level as the control it protects |
 
@@ -67,7 +67,8 @@ the code layout exists. Until then the reviewer applies this list by hand.
 ### 4.2 Constitution and governance changes (principles 29, 30, 33)
 
 - Every amendment carries what principle 33 requires: identifier, justification, impact analysis,
-  affected principles, controls and documents, migration requirements, and an Amendment log entry.
+  affected principles, controls and documents, migration requirements, and an entry in
+  `governance/amendment-log.md`.
 - Agents may propose amendments; only the maintainer ratifies them, explicitly.
 - A change to governance or to an enforcement mechanism gets the same review level as the control it
   protects.
@@ -142,6 +143,6 @@ An automatic check of this procedure is **pending implementation**.
 
 ## 9. Relation with the Definition of Done
 
-The reviewer checks the change against the Definition of Done in the constitution. An item whose
-automatic control is pending implementation is checked by hand with evidence attached and is never
-reported as automatically verified.
+The reviewer checks the change against the Definition of Done (`governance/definition-of-done.md`,
+part of the constitution). An item whose automatic control is pending implementation is checked by
+hand with evidence attached and is never reported as automatically verified.

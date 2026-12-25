@@ -1,0 +1,52 @@
+---
+type: governance
+title: dotctl — Definition of Done
+description: The merge bar every change passes. Part of the constitution.
+tags: [governance, constitution, dod]
+---
+
+# dotctl — Definition of Done
+
+Part of the constitution (`governance/constitution.md`): it changes only by ratified amendment
+(principle 33). This is the merge bar `verify` runs against.
+
+A change ships only when every applicable item holds. **Control:** A = automatic check ·
+E = documentary evidence · R = human review · H = explicit human authorization.
+**Enforcement** is the state of the control itself, not of the rule: *Pending* = pending
+implementation (the item is checked by hand with evidence until then, and never reported as
+automatically verified) · *Documented* = defined in writing only · *Implemented* = a mechanism exists.
+
+| # | Criterion | Principles | Control | Enforcement |
+|---|-----------|-----------|---------|-------------|
+| D1 | Stack selected by ratified amendment before any implementation | 1 | H | Pending human approval |
+| D2 | Works and is tested on macOS and Linux | 2 | A | Pending |
+| D3 | Dependencies reproducible; lockfiles committed | 3 | A | Pending |
+| D4 | TDD: a failing test precedes each behaviour change | 4 | E, R | Documented |
+| D5 | Line coverage ≥ 90 % on changed code | 5 | A | Pending |
+| D6 | No real personal resources in tests | 6 | A, R | Pending |
+| D7 | Security-critical integration, regression and adversarial tests | 7 | A, R | Pending |
+| D8 | Formatter and linter clean | 8 | A | Pending |
+| D9 | Manifest validation and preflight finish before any mutation | 9 | A | Pending |
+| D10 | Dry run is inert and matches apply under the same inputs and state | 10 | A | Pending |
+| D11 | Recoverable backup before any destructive operation | 11 | A | Pending |
+| D12 | Atomic per-file writes; safe temporary files | 12 | A | Pending |
+| D13 | Idempotency | 13 | A | Pending |
+| D14 | Destination confinement; duplicate destinations rejected; no execution; no root | 14 | A | Pending |
+| D15 | Recovery and rollback; partial failures reported, never reported as success | 15 | A, R | Pending |
+| D16 | Concurrency and TOCTOU protection | 16 | A, R | Pending |
+| D17 | On a branch, merged via PR | 17 | A | Implemented (branch protection on master: pull request required) |
+| D18 | Gitmoji + Conventional Commits | 18 | A | Implemented (rsc hook, local) |
+| D19 | Commits and release tags signed and verified against authorized identities | 19 | A, E | Implemented for commit signing (branch protection requires signed commits; identities listed in `governance/authorized-signers.md`); release tag signing pending |
+| D20 | Human authorship, no AI attribution | 20 | R | Documented |
+| D21 | Protected files: USB only, verified before mutation, restrictive permissions, backups confined and retained | 21-23 | A, R | Pending |
+| D22 | Remote sources: immutable commits, authorized signed refs, TLS on | 24 | A | Pending |
+| D23 | Source integrity lockfile verification | 25 | A | Pending |
+| D24 | Lockfile changes approved by a human; no self-approved hashes | 25, 28, 31 | H | Documented (`REVIEW.md`); lockfile not yet specified |
+| D25 | Credentials only from authorized sources, never persisted | 26 | A, R | Pending |
+| D26 | No secret exposed, in full or in part | 27 | A, R | Pending |
+| D27 | Always-human areas reviewed and approved by a person | 28 | R, H | Documented (`REVIEW.md`); required reviews pending |
+| D28 | Constitutional compliance; no unresolved constitutional conflict | 29 | R | Documented |
+| D29 | Wiki mirror matches Git; updated only after merge | 30 | E, R | Documented; automatic check pending |
+| D30 | Agents act only under authorized execution policies | 31 | H, R | Documented |
+| D31 | Significant decisions recorded in `governance/decisions.md` through a pull request | 32 | E | Documented |
+| D32 | Amendments follow principle 33 and are ratified by a human | 33 | H | Documented |
