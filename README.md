@@ -60,7 +60,7 @@ The format is not final.
 
 ## Development
 
-The implementation language has not been chosen yet. Build and usage instructions will be added with the first working command.
+The proposed implementation language is Go 1.27 (amendment AMD-v1.1.0, pending ratification). Build and usage instructions will be added with the first working command.
 
 The project's rules are in [`governance/constitution.md`](governance/constitution.md) (with its [Definition of Done](governance/definition-of-done.md) and [amendment log](governance/amendment-log.md)) and its decisions in [`governance/decisions.md`](governance/decisions.md). How changes are reviewed: [`REVIEW.md`](REVIEW.md).
 

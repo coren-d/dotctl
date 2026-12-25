@@ -3,15 +3,16 @@ type: constitution
 title: dotctl — Constitution
 description: The non-negotiable principles every rsc-sdd phase obeys.
 tags: [sdd, constitution]
-timestamp: 2026-12-25T09:27:58Z
+timestamp: 2026-12-25T11:00:00Z
 topic: sdd
-status: ratified
-version: v1.0.1
+status: proposed
+version: v1.1.0 (proposed)
 ---
 
 # dotctl — Constitution
 
-> Version: v1.0.1 · Ratified: 2026-12-24 · Last amended: 2026-12-25
+> Version: v1.1.0 (proposed) · Ratified: 2026-12-24 · Last amended: 2026-12-25
+> AMD-v1.1.0 is pending ratification; until it is ratified, v1.0.1 remains in force.
 > The non-negotiable principles every rsc-sdd phase obeys. The authoritative copy is
 > `governance/constitution.md` in Git; `02-DOCS/wiki/sdd/constitution.md` is a mirror (principle 30).
 > Stack mechanics will live in `02-DOCS/wiki/stack/*` once a stack exists; this file ratifies the
@@ -19,9 +20,14 @@ version: v1.0.1
 
 ## 1. Stack canon
 
-1. **Implementation language: OPEN decision.** No language, framework, test runner, formatter or
-   linter is chosen. They are decided by a MINOR amendment (principle 33, logged in
-   `governance/decisions.md`) before the first code task; no code merges before that.
+1. **Implementation language: Go, release branch 1.27.** Only Go releases supported upstream are
+   used. The exact toolchain version is pinned in the repository, and CI fails when the toolchain
+   in use differs from the pin. Moving to another Go branch is a MINOR amendment, made before the
+   branch in use loses upstream support. The tools are: `go test` (test runner), `gofmt`
+   (formatter), `golangci-lint` (linter), `gocover-cobertura` with `diff-cover` (coverage of
+   changed code, principle 5) and go-git v5, its stable line (Git access, principle 24). Each tool
+   and library is pinned to an exact version in the repository (principle 3). Decided by
+   AMD-v1.1.0 (`governance/decisions.md`, DR-014 to DR-018).
 2. Supported platforms are **macOS and Linux**. Every feature works and is tested on both
    (CI runs on both). Windows is out of scope; adding it is a MINOR amendment.
 3. **Dependencies are reproducible.** The project uses the dependency pinning and verification
@@ -31,7 +37,9 @@ version: v1.0.1
 ## 2. Quality bar
 
 4. TDD: every behaviour change starts with a failing test (red → green → refactor).
-5. Line coverage **≥ 90 % on changed code**, measured in CI; below it the merge is blocked.
+5. Line coverage **≥ 90 % on changed code**, measured in CI; below it the merge is blocked. The
+   Go coverage profile is converted to Cobertura and `diff-cover` checks the lines changed against
+   the target branch (tools fixed with principle 1).
 6. Tests never touch the real `$HOME`, keychain, SSH agent, cloud accounts, USB drives or any
    other real personal resource: filesystem behaviour runs in temporary directories, remote
    sources and the USB drive are faked. Fixtures contain only fake keys.
@@ -118,12 +126,18 @@ Detail and rationale: [[decisions/security-rules]].
 23. Protected files, their temporary files and their backups are created with restrictive
     permissions (e.g. `0600`) from the first byte, never written first and `chmod`-ed after.
     Backups keep the same or stricter permissions.
-24. **Remote sources are untrusted until verified.** Git sources resolve to immutable commit
-    identifiers; signed refs are verified against explicitly authorized identities; the content
-    used is the content of the verified commit. Files from S3 and Dropbox are verified by SHA-256
-    against the approved source integrity lockfile (principle 25). An integrity mismatch blocks
-    the affected content. TLS verification is never disabled. No remote content is trusted
-    automatically.
+24. **Remote sources are untrusted until verified.** A Git source is used at one of:
+    - a commit pinned in the manifest by its full identifier, verified by matching that
+      identifier; no signature is required; or
+    - once supported (not in v1), a signed ref verified against explicitly authorized identities.
+
+    The content used is the content of the commit so verified. dotctl never changes a pinned
+    commit: not in apply, not in dry run and not after an error. In v1, Git sources are SHA-1
+    repositories reached over HTTPS or SSH; `file://` sources are not supported, and a SHA-256
+    repository is rejected during preflight (principle 9). Files from S3 and Dropbox are verified
+    by SHA-256 against the approved source integrity lockfile (principle 25). An integrity
+    mismatch blocks the affected content. TLS verification is never disabled. No remote content
+    is trusted automatically.
 25. **Source integrity lockfile.** The SHA-256 of every file used from S3 and Dropbox is recorded
     in a source integrity lockfile that:
     - is version-controlled in Git, and its changes are accepted only after human review and

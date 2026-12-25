@@ -189,3 +189,127 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 - **Consequences:** the mirror drops to about 15,000 characters. The two new files are not mirrored;
   rsc skills that read only `02-DOCS/wiki/sdd/constitution.md` find the Definition of Done through
   the link to `governance/`. `REVIEW.md` §3, §4.2 and §9 point to the new files.
+
+## DR-014 — AMD-v1.1.0: amendment record (principle 33)
+
+- **Date:** 2026-12-25 · **Status:** Proposed — pending explicit ratification by the maintainer
+- **Identifier:** AMD-v1.1.0. **Version:** v1.1.0 (MINOR).
+- **Justification:** principle 1 requires the stack to be chosen by a MINOR amendment before the
+  first code task. Principle 24 admitted two readings for a Git source pinned to a commit without
+  a signature; principle 29 blocks work while a constitutional conflict is open.
+- **Content:** DR-015 (language and tools), DR-016 (principle 24 clarified, new guarantee for
+  pinned commits), DR-017 (Git sources in v1), DR-018 (coverage of changed code).
+- **Why MINOR:** principle 1 itself classes the stack choice as MINOR. The never-changed pinned
+  commit is an added guarantee. The principle 24 clarification states the original intent
+  (DR-016) and removes no guarantee; the v1 limits on Git sources (DR-017) narrow what dotctl
+  accepts.
+- **Impact analysis:**
+  - Unblocks implementation: after ratification, code may merge (principle 1, D1).
+  - Fixes the tools that principles 3, 5 and 8 refer to; D5 and D8 name them. Their enforcement
+    stays *Pending* until CI exists.
+  - Narrows remote sources in v1: no `file://`, no SHA-256 repositories, no signed refs. A user
+    with only SHA-256 repositories cannot use them as a source in v1.
+  - New controls to build and test: pinned commit never changed (apply, dry run, after an error)
+    and SHA-256 rejection during preflight. Both fall under principle 7 (adversarial tests) and
+    principle 28 (integrity verification is an always-human area).
+- **Principles affected:** 1, 5 and 24 (text changed). 3, 7, 8, 9 and 28 are referenced, not
+  changed.
+- **Controls affected:** D5, D8 and D22 in `governance/definition-of-done.md` (text changed;
+  enforcement unchanged). D1 stays *Pending human approval* until ratification.
+- **Documents affected:** `governance/constitution.md`, `governance/definition-of-done.md`,
+  `governance/decisions.md`, `governance/amendment-log.md`, `README.md`. `REVIEW.md` is not
+  changed: its §3 code paths stay *Pending definition* until code exists. The wiki mirror
+  `02-DOCS/wiki/sdd/constitution.md` is updated only after the merge (principle 30, `REVIEW.md`
+  §4.3).
+- **Migration requirements:** none for code or users: no code exists. After ratification, a
+  follow-up pull request records the ratification (status, version, amendment log), sets DR-014
+  to DR-018 to *Accepted* and marks DR-001 as superseded through a new entry.
+- **Ratification:** not ratified. Only the maintainer ratifies, explicitly (principles 31 and
+  33). A merge is approval, not ratification.
+
+## DR-015 — Implementation language and tools: Go 1.27
+
+- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0) · **Supersedes on ratification:** DR-001
+- **Decision:** Go, release branch 1.27, using only Go releases supported upstream. The exact
+  toolchain version is pinned in the repository, and CI fails when the toolchain in use differs
+  from the pin. The `toolchain` line of `go.mod` is only a suggestion (a newer local toolchain
+  takes precedence), so the pin is enforced by CI. Initial pin: go1.27.5, the latest stable
+  release on 2026-12-25. Every 1.27 release includes the fixes for GO-2026-4970
+  (CVE-2026-39822) and GO-2026-4602 (CVE-2026-27139), which affect `os.Root`.
+- **Tools:** `go test` (test runner), `gofmt` (formatter), `golangci-lint` (linter),
+  `gocover-cobertura` + `diff-cover` (DR-018), go-git v5 (DR-017). Each is pinned to an exact
+  version in the repository.
+- **Why:** a single static binary for macOS and Linux with no runtime to install; traversal-safe
+  file operations in the standard library (`os.Root`); official AWS SDK with SHA-256 checksums;
+  race detector and fuzzing in the toolchain. Built for linux and darwin, amd64 and arm64, with
+  `CGO_ENABLED=0`: verified locally on 2026-12-25 (statically linked ELF on Linux; only system
+  libraries on macOS).
+- **Alternatives considered:** Rust (Git library with partial SHA-256 support and no signature
+  verification); Python (needs an interpreter or a bundler on the target machine; safe path
+  traversal has to be written by hand).
+- **Known limits:** `-race` needs cgo, so CI tests run with cgo while released binaries are built
+  without it. `os.Root.Chmod`, `Chown` and `Chtimes` are racy on Unix: final permissions are set
+  at creation (principles 12 and 23). The Dropbox Go SDK is maintained by Dropbox engineers but
+  is "not a formally supported Dropbox product".
+- **Revisit when:** branch 1.27 approaches the end of upstream support (when Go 1.29 is released).
+
+## DR-016 — Principle 24: pinned commit or signed ref; pinned commits are never changed
+
+- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Context:** principle 24 v1.0.1 ("Git sources resolve to immutable commit identifiers; signed
+  refs are verified against explicitly authorized identities") admitted two readings for a source
+  pinned to a commit without a signature. D22 ("immutable commits, authorized signed refs") read
+  as if both were mandatory.
+- **Decision:** the maintainer confirms the original intent: a Git source is used either at a
+  commit pinned in the manifest, verified by matching its identifier and with no signature
+  required, or, once supported, at a signed ref verified against authorized identities. The
+  draft before the first ratification said "git pinned to a commit or signed ref"
+  (pre-ratification amendments of 2026-12-24 in `governance/amendment-log.md`). New guarantee:
+  dotctl never changes a pinned commit, in apply, in dry run or after an error. D22 reads
+  "pinned commit or authorized signed ref".
+- **Alternative rejected:** requiring a signature on every Git source (it was not the intent, and
+  go-git v5 verifies only OpenPGP signatures).
+- **Consequences:** integrity of a pinned commit relies on its SHA-1 identifier. go-git v5 uses
+  `sha1cd`, which detects SHA-1 collision attacks and then produces a different hash, so a
+  crafted object does not match the pin.
+- **Open point (not decided here):** who approves a change to a pinned commit in the manifest.
+  Principle 25 covers this for S3 and Dropbox, not for Git.
+
+## DR-017 — Git sources in v1: SHA-1 repositories, go-git v5, HTTPS and SSH
+
+- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Decision:** in v1, Git sources are SHA-1 repositories reached over HTTPS or SSH through go-git
+  v5 (stable line; v5.19.5 on 2026-12-25). `file://` sources are not supported. A SHA-256
+  repository is rejected during preflight (principle 9). Signed refs are not supported in v1.
+- **Why:** the stable go-git v5 supports clone, fetch, checkout by commit (`CheckoutOptions.Hash`)
+  and OpenPGP signature verification, but not SHA-256 repositories (its COMPATIBILITY.md lists
+  `object-format` as not supported). go-git v6, which supports SHA-256, is a pre-release
+  (v6.0.0-beta.2). The `file://` transport of go-git v5 runs the host's `git-upload-pack`
+  (observed locally on 2026-12-25), which would require Git on the target machine.
+- **How SHA-256 is detected (verified locally with go-git v5.19.5 and git 2.56.1):** a local
+  SHA-256 repository fails to open with `unknown extension: objectformat`. Against a remote
+  SHA-256 repository, reading the advertised references fails before any capability is exposed
+  (`pkt-line 1: no space after hash`), while a SHA-1 remote advertises `object-format=sha1`. The
+  manifest also rejects a commit identifier that is not 40 hexadecimal characters.
+- **Known limit:** fetching an exact commit needs the server to advertise
+  `allow-tip-sha1-in-want` or `allow-reachable-sha1-in-want`; otherwise the commit must be
+  reachable from a fetched ref.
+- **Revisit when:** go-git v6 has a stable release.
+
+## DR-018 — Coverage of changed code: gocover-cobertura and diff-cover
+
+- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Decision:** CI produces a Go coverage profile (`go test -coverprofile`), converts it to
+  Cobertura XML with `gocover-cobertura` and runs `diff-cover --fail-under=90` against the target
+  branch. Both tools are pinned to exact versions; `diff-cover` is installed with hash
+  verification (principle 3). `diff-cover` runs only in CI and is not part of the dotctl binary.
+- **Evidence:** end-to-end test on 2026-12-25 (go1.27.4, gocover-cobertura v1.6.0, diff-cover
+  12.0.0): a change covered at 42 % exited 1 with the missing lines listed; the same change
+  covered at 100 % exited 0. File paths matched `git diff` without adjustment.
+- **Alternatives considered:** gcov2lcov (LCov; same test result; last release 2024-10-15), kept
+  as the fallback if `gocover-cobertura` stops being maintained; an in-house checker built on
+  `golang.org/x/tools/cover` (a home-grown gate in an always-human area); go-test-coverage
+  (GPL-3.0; compares per-file or per-package breakdowns, not changed lines, so it does not meet
+  principle 5).
+- **Not yet verified:** merging coverage from integration tests (`go build -cover`,
+  `go tool covdata textfmt`) and `-coverpkg=./...` into the same check.
