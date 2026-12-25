@@ -3,16 +3,15 @@ type: constitution
 title: dotctl — Constitution
 description: The non-negotiable principles every rsc-sdd phase obeys.
 tags: [sdd, constitution]
-timestamp: 2026-12-25T11:00:00Z
+timestamp: 2026-12-25T15:58:36Z
 topic: sdd
-status: proposed
-version: v1.1.0 (proposed)
+status: ratified
+version: v1.1.0
 ---
 
 # dotctl — Constitution
 
-> Version: v1.1.0 (proposed) · Ratified: 2026-12-24 · Last amended: 2026-12-25
-> AMD-v1.1.0 is pending ratification; until it is ratified, v1.0.1 remains in force.
+> Version: v1.1.0 · Ratified: 2026-12-24 · Last amended: 2026-12-25
 > The non-negotiable principles every rsc-sdd phase obeys. The authoritative copy is
 > `governance/constitution.md` in Git; `02-DOCS/wiki/sdd/constitution.md` is a mirror (principle 30).
 > Stack mechanics will live in `02-DOCS/wiki/stack/*` once a stack exists; this file ratifies the
