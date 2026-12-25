@@ -18,7 +18,7 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 
 | # | Criterion | Principles | Control | Enforcement |
 |---|-----------|-----------|---------|-------------|
-| D1 | Stack selected by ratified amendment before any implementation | 1 | H | Pending human approval |
+| D1 | Stack selected by ratified amendment before any implementation | 1 | H | Implemented (AMD-v1.1.0 ratified by the maintainer on 2026-12-25) |
 | D2 | Works and is tested on macOS and Linux | 2 | A | Pending |
 | D3 | Dependencies reproducible; lockfiles committed | 3 | A | Pending |
 | D4 | TDD: a failing test precedes each behaviour change | 4 | E, R | Documented |

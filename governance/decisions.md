@@ -16,7 +16,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-001 — Implementation language stays open
 
-- **Date:** 2026-12-24 · **Status:** Accepted
+- **Date:** 2026-12-24 · **Status:** Superseded by DR-015
 - **Context:** The constitution needs rules before any code; no stack has been evaluated.
 - **Decision:** No language, framework, test runner, formatter or linter is chosen. The constitution
   carries only language-independent rules. The stack is chosen later by a MINOR amendment.
@@ -192,7 +192,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-014 — AMD-v1.1.0: amendment record (principle 33)
 
-- **Date:** 2026-12-25 · **Status:** Proposed — pending explicit ratification by the maintainer
+- **Date:** 2026-12-25 · **Status:** Accepted — ratified by the maintainer as MINOR v1.1.0 on 2026-12-25
 - **Identifier:** AMD-v1.1.0. **Version:** v1.1.0 (MINOR).
 - **Justification:** principle 1 requires the stack to be chosen by a MINOR amendment before the
   first code task. Principle 24 admitted two readings for a Git source pinned to a commit without
@@ -224,12 +224,12 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 - **Migration requirements:** none for code or users: no code exists. After ratification, a
   follow-up pull request records the ratification (status, version, amendment log), sets DR-014
   to DR-018 to *Accepted* and marks DR-001 as superseded through a new entry.
-- **Ratification:** not ratified. Only the maintainer ratifies, explicitly (principles 31 and
-  33). A merge is approval, not ratification.
+- **Ratification:** ratified explicitly by the maintainer on 2026-12-25 ("Ratificamos la v1.1.0"),
+  after merging pull request #5 (merge commit `7fd72ea`) (principles 31 and 33).
 
 ## DR-015 — Implementation language and tools: Go 1.27
 
-- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0) · **Supersedes on ratification:** DR-001
+- **Date:** 2026-12-25 · **Status:** Accepted (AMD-v1.1.0, ratified 2026-12-25) · **Supersedes:** DR-001
 - **Decision:** Go, release branch 1.27, using only Go releases supported upstream. The exact
   toolchain version is pinned in the repository, and CI fails when the toolchain in use differs
   from the pin. The `toolchain` line of `go.mod` is only a suggestion (a newer local toolchain
@@ -255,7 +255,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-016 — Principle 24: pinned commit or signed ref; pinned commits are never changed
 
-- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Date:** 2026-12-25 · **Status:** Accepted (AMD-v1.1.0, ratified 2026-12-25)
 - **Context:** principle 24 v1.0.1 ("Git sources resolve to immutable commit identifiers; signed
   refs are verified against explicitly authorized identities") admitted two readings for a source
   pinned to a commit without a signature. D22 ("immutable commits, authorized signed refs") read
@@ -277,7 +277,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-017 — Git sources in v1: SHA-1 repositories, go-git v5, HTTPS and SSH
 
-- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Date:** 2026-12-25 · **Status:** Accepted (AMD-v1.1.0, ratified 2026-12-25)
 - **Decision:** in v1, Git sources are SHA-1 repositories reached over HTTPS or SSH through go-git
   v5 (stable line; v5.19.5 on 2026-12-25). `file://` sources are not supported. A SHA-256
   repository is rejected during preflight (principle 9). Signed refs are not supported in v1.
@@ -298,7 +298,7 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
 
 ## DR-018 — Coverage of changed code: gocover-cobertura and diff-cover
 
-- **Date:** 2026-12-25 · **Status:** Proposed (AMD-v1.1.0)
+- **Date:** 2026-12-25 · **Status:** Accepted (AMD-v1.1.0, ratified 2026-12-25)
 - **Decision:** CI produces a Go coverage profile (`go test -coverprofile`), converts it to
   Cobertura XML with `gocover-cobertura` and runs `diff-cover --fail-under=90` against the target
   branch. Both tools are pinned to exact versions; `diff-cover` is installed with hash
