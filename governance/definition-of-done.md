@@ -19,13 +19,13 @@ automatically verified) · *Documented* = defined in writing only · *Implemente
 | # | Criterion | Principles | Control | Enforcement |
 |---|-----------|-----------|---------|-------------|
 | D1 | Stack selected by ratified amendment before any implementation | 1 | H | Implemented (AMD-v1.1.0 ratified by the maintainer on 2026-12-25) |
-| D2 | Works and is tested on macOS and Linux | 2 | A | Pending |
-| D3 | Dependencies reproducible; lockfiles committed | 3 | A | Pending |
+| D2 | Works and is tested on macOS and Linux | 2 | A | Implemented (CI job matrix on `ubuntu-26.04` and `macos-26`; required status checks `test (ubuntu-26.04)` and `test (macos-26)` on `master`; PR #7, run 52098716362) |
+| D3 | Dependencies reproducible; lockfiles committed | 3 | A | Implemented (`go.sum` committed; CI runs `go mod verify` and `go mod tidy -diff`; golangci-lint and diff-cover installed only after SHA-256 verification; actions pinned by commit SHA; required status checks `test (ubuntu-26.04)` and `test (macos-26)` on `master`; PR #7, run 52098716362). The Python interpreter that runs diff-cover is pinned to 3.13, not to a patch release (DR-019) |
 | D4 | TDD: a failing test precedes each behaviour change | 4 | E, R | Documented |
-| D5 | Line coverage ≥ 90 % on changed code (Cobertura profile checked by `diff-cover`) | 5 | A | Pending |
+| D5 | Line coverage ≥ 90 % on changed code (Cobertura profile checked by `diff-cover`) | 5 | A | Implemented (CI: `go test -coverprofile`, `gocover-cobertura`, `diff-cover --fail-under=90` against the target branch, failing when that base is unknown; required status checks `test (ubuntu-26.04)` and `test (macos-26)` on `master`; PR #7, run 52098716362) |
 | D6 | No real personal resources in tests | 6 | A, R | Pending |
 | D7 | Security-critical integration, regression and adversarial tests | 7 | A, R | Pending |
-| D8 | Formatter and linter clean (`gofmt`, `golangci-lint`) | 8 | A | Pending |
+| D8 | Formatter and linter clean (`gofmt`, `golangci-lint`) | 8 | A | Implemented (CI: `gofmt -l` and golangci-lint v2.16.0 with `.golangci.yml`; required status checks `test (ubuntu-26.04)` and `test (macos-26)` on `master`; PR #7, run 52098716362) |
 | D9 | Manifest validation and preflight finish before any mutation | 9 | A | Pending |
 | D10 | Dry run is inert and matches apply under the same inputs and state | 10 | A | Pending |
 | D11 | Recoverable backup before any destructive operation | 11 | A | Pending |

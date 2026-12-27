@@ -2,8 +2,8 @@
 
 This document is subordinate to the constitution (`governance/constitution.md`). It cannot add an
 exception that weakens a constitutional guarantee; where the two disagree, the constitution wins
-and the conflict blocks the change (principle 29). Principle numbers below refer to constitution
-`v1.0.0`.
+and the conflict blocks the change (principle 29). Principle numbers below are those fixed when
+constitution `v1.0.0` was ratified (DR-008); no later amendment has renumbered them.
 
 ## 1. Purpose of human review
 
@@ -41,7 +41,7 @@ A change touching any of these areas never merges without a person's review **an
 | Concurrency and TOCTOU protection | Pending definition |
 | Signature verification | Pending definition |
 | Authorized signing identities | `governance/authorized-signers.md` |
-| CI/CD and releases | Pending definition (no CI exists yet) |
+| CI/CD and releases | `.github/workflows/`, `ci/`, `.golangci.yml`, `Justfile`, `go.mod`, `go.sum` (the last three set the toolchain pin, the tool versions and the module hashes the CI gates check). Releases: pending definition (no release process yet) |
 | Security controls | Pending definition |
 | Constitution and governance policies | `governance/constitution.md`, `governance/definition-of-done.md`, `governance/amendment-log.md`, `governance/decisions.md`, `REVIEW.md` |
 | Agent authorizations and execution policies | `.claude/`, `.rsc.json` and the rsc harness configuration (changes to these also follow principle 31) |
