@@ -21,6 +21,9 @@ Commands:
   version   Print the dotctl version
 `
 
+// hint ends every usage error.
+const hint = "Run 'dotctl help' to list the commands.\n"
+
 func TestRun(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -84,21 +87,35 @@ func TestRun(t *testing.T) {
 			args:       []string{"apply"},
 			version:    "dev",
 			wantCode:   2,
-			wantStderr: "dotctl: unknown command \"apply\"\nRun 'dotctl help' to list the commands.\n",
+			wantStderr: "dotctl: unknown command \"apply\"\n" + hint,
 		},
 		{
 			name:       "version takes no arguments",
 			args:       []string{"version", "extra"},
 			version:    "dev",
 			wantCode:   2,
-			wantStderr: "dotctl: version takes no arguments",
+			wantStderr: "dotctl: version takes no arguments\n" + hint,
 		},
 		{
 			name:       "help takes no arguments",
 			args:       []string{"help", "extra"},
 			version:    "dev",
 			wantCode:   2,
-			wantStderr: "dotctl: help takes no arguments",
+			wantStderr: "dotctl: help takes no arguments\n" + hint,
+		},
+		{
+			name:       "-h takes no arguments",
+			args:       []string{"-h", "extra"},
+			version:    "dev",
+			wantCode:   2,
+			wantStderr: "dotctl: help takes no arguments\n" + hint,
+		},
+		{
+			name:       "--help takes no arguments",
+			args:       []string{"--help", "extra"},
+			version:    "dev",
+			wantCode:   2,
+			wantStderr: "dotctl: help takes no arguments\n" + hint,
 		},
 	}
 
@@ -117,12 +134,8 @@ func TestRun(t *testing.T) {
 			if got := stdout.String(); got != tt.wantStdout {
 				t.Errorf("stdout = %q, want %q", got, tt.wantStdout)
 			}
-			got := stderr.String()
-			if tt.wantStderr == "" && got != "" {
-				t.Errorf("stderr = %q, want empty", got)
-			}
-			if !strings.Contains(got, tt.wantStderr) {
-				t.Errorf("stderr = %q, want it to contain %q", got, tt.wantStderr)
+			if got := stderr.String(); got != tt.wantStderr {
+				t.Errorf("stderr = %q, want %q", got, tt.wantStderr)
 			}
 		})
 	}
@@ -142,12 +155,12 @@ func TestRunReportsStdoutWriteFailure(t *testing.T) {
 		{
 			name:       "version",
 			args:       []string{"version"},
-			wantStderr: "dotctl: writing version: no space left on device",
+			wantStderr: "dotctl: writing version: no space left on device\n",
 		},
 		{
 			name:       "help",
 			args:       nil,
-			wantStderr: "dotctl: writing help: no space left on device",
+			wantStderr: "dotctl: writing help: no space left on device\n",
 		},
 	}
 
@@ -159,8 +172,8 @@ func TestRunReportsStdoutWriteFailure(t *testing.T) {
 			if code != 1 {
 				t.Errorf("exit code = %d, want 1", code)
 			}
-			if !strings.Contains(stderr.String(), tt.wantStderr) {
-				t.Errorf("stderr = %q, want it to contain %q", stderr.String(), tt.wantStderr)
+			if got := stderr.String(); got != tt.wantStderr {
+				t.Errorf("stderr = %q, want %q", got, tt.wantStderr)
 			}
 		})
 	}
