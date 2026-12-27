@@ -10,8 +10,9 @@ golangci_lint := tools / "bin" / "golangci-lint"
 diff_cover := tools / "venv" / "bin" / "diff-cover"
 
 # Version stamped into the binary: the Git description, or "dev" outside a Git checkout.
-version := `git describe --tags --always --dirty 2>/dev/null || echo dev`
-ldflags := "-X github.com/coren-d/dotctl/internal/cli.Version=" + version
+# Passed to the shell as an environment variable, never pasted into the command line,
+# so a tag name such as `v1$(cmd)` is not run by the shell.
+export DOTCTL_VERSION := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
 # List the tasks
 default:
@@ -30,7 +31,9 @@ setup:
 
 # Build a static binary into bin/dotctl
 build:
-    CGO_ENABLED=0 go build -trimpath -ldflags "{{ ldflags }}" -o bin/dotctl ./cmd/dotctl
+    CGO_ENABLED=0 go build -trimpath \
+      -ldflags "-X github.com/coren-d/dotctl/internal/cli.Version=$DOTCTL_VERSION" \
+      -o bin/dotctl ./cmd/dotctl
 
 # Build and run dotctl with the given arguments, e.g. `just run version`.
 # Runs the binary instead of `go run`, which turns every failure into exit code 1.
@@ -43,6 +46,8 @@ test *args:
 
 # Coverage of changed code against BASE, at least 90 % (principle 5)
 cover base="origin/master":
+    git rev-parse --verify --quiet "$1^{commit}" > /dev/null \
+      || { echo "No commit to compare coverage against: '$1'" >&2; exit 1; }
     go test -race -covermode=atomic -coverprofile=coverage.out ./...
     go tool gocover-cobertura < coverage.out > coverage.xml
     "{{ diff_cover }}" coverage.xml --compare-branch="$1" --include-untracked --fail-under=90
