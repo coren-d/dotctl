@@ -1,3 +1,9 @@
+# Build output, coverage reports and local tools (Justfile)
+/bin/
+/.tools/
+/coverage.out
+/coverage.xml
+
 # rsc local state (hooks, seals, logs) and managed skill links — machine-local
 .rsc/
 .worktrees/
