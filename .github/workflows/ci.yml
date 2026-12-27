@@ -14,10 +14,11 @@ on:
 permissions:
   contents: read
 
+# Pull request runs share one group per pull request, and a new push to it cancels
+# the old run. Each push to master gets its own group (its commit SHA): a cancelled
+# or replaced push run would leave that push's changes without the coverage check.
 concurrency:
-  group: ci-${{ github.ref }}
-  # Only pull request runs are cancelled: a cancelled push run would leave that
-  # push's changes without the coverage check.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
