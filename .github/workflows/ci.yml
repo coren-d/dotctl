@@ -16,7 +16,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only pull request runs are cancelled: a cancelled push run would leave that
+  # push's changes without the coverage check.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -38,6 +40,7 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false # no state carried between runs
 
       # Set after setup-go: with GOTOOLCHAIN=local already set, setup-go would read
       # the go line instead of the toolchain line.
@@ -100,6 +103,12 @@ jobs:
             compare="origin/$BASE_REF"
           else
             compare="$BEFORE_SHA"
+          fi
+          # An empty, all-zero or unknown base would make diff-cover pass without
+          # measuring anything.
+          if ! git rev-parse --verify --quiet "${compare}^{commit}" > /dev/null; then
+            echo "::error::No commit to compare coverage against: '$compare' ($EVENT_NAME)"
+            exit 1
           fi
           go tool gocover-cobertura < coverage.out > coverage.xml
           "$RUNNER_TEMP/venv/bin/diff-cover" coverage.xml \

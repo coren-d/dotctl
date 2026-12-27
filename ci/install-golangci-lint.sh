@@ -32,7 +32,7 @@ url="https://github.com/golangci/golangci-lint/releases/download/v${VERSION}/${n
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-curl --proto '=https' --tlsv1.2 -sSfL -o "$tmp/archive.tar.gz" "$url"
+curl --proto '=https' --proto-redir '=https' --tlsv1.2 -sSfL -o "$tmp/archive.tar.gz" "$url"
 
 if command -v sha256sum >/dev/null 2>&1; then
   got="$(sha256sum "$tmp/archive.tar.gz" | cut -d' ' -f1)"
