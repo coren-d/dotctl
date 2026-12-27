@@ -1,0 +1,4 @@
+# Input for requirements-diff-cover.txt. Regenerate with:
+#   uv pip compile --universal --generate-hashes --python-version 3.11 \
+#     ci/requirements-diff-cover.in -o ci/requirements-diff-cover.txt
+diff-cover==12.0.0

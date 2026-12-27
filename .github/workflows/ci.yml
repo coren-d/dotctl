@@ -1,0 +1,116 @@
+# CI for dotctl. Always-human area (constitution, principle 28; REVIEW.md §3).
+# Enforces principles 1 (pinned toolchain), 2 (macOS and Linux), 3 (pinned and
+# verified dependencies), 4-5 (tests, coverage of changed code >= 90 %) and 8
+# (gofmt and golangci-lint with zero findings).
+# Third-party actions are pinned to full commit SHAs; the tag is in the comment.
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Pull request runs share one group per pull request, and a new push to it cancels
+# the old run. Each push to master gets its own group (its commit SHA): a cancelled
+# or replaced push run would leave that push's changes without the coverage check.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # diff-cover compares against the target branch
+          persist-credentials: false
+
+      - name: Set up Go from the go.mod toolchain line
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no state carried between runs
+
+      # Set after setup-go: with GOTOOLCHAIN=local already set, setup-go would read
+      # the go line instead of the toolchain line.
+      - name: Forbid automatic toolchain switching
+        run: echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
+
+      - name: Check the toolchain matches the pin
+        run: |
+          want="$(awk '$1 == "toolchain" { print $2 }' go.mod)"
+          got="$(go env GOVERSION)"
+          if [ -z "$want" ] || [ "$got" != "$want" ]; then
+            echo "::error::Go toolchain is '$got', go.mod pins '$want'"
+            exit 1
+          fi
+          echo "Go toolchain $got matches the pin"
+
+      - name: Verify module dependencies
+        run: |
+          go mod verify
+          go mod tidy -diff
+
+      - name: Check formatting (gofmt)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Install golangci-lint (pinned, hash-verified)
+        run: |
+          ci/install-golangci-lint.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Lint
+        run: golangci-lint run ./...
+
+      - name: Test (race detector, coverage)
+        run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+
+      - name: Set up Python for diff-cover
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install diff-cover (pinned, hash-verified)
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes --only-binary :all: \
+            -r ci/requirements-diff-cover.txt
+
+      - name: Coverage of changed code >= 90 %
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            compare="origin/$BASE_REF"
+          else
+            compare="$BEFORE_SHA"
+          fi
+          # An empty, all-zero or unknown base would make diff-cover pass without
+          # measuring anything.
+          if ! git rev-parse --verify --quiet "${compare}^{commit}" > /dev/null; then
+            echo "::error::No commit to compare coverage against: '$compare' ($EVENT_NAME)"
+            exit 1
+          fi
+          go tool gocover-cobertura < coverage.out > coverage.xml
+          "$RUNNER_TEMP/venv/bin/diff-cover" coverage.xml \
+            --compare-branch="$compare" --fail-under=90
