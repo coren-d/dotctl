@@ -313,3 +313,97 @@ Status values: *Accepted* (a binding human decision), *Proposed* (awaiting a hum
   principle 5).
 - **Not yet verified:** merging coverage from integration tests (`go build -cover`,
   `go tool covdata textfmt`) and `-coverpkg=./...` into the same check.
+
+## DR-019 — Skeleton tooling: how each tool is pinned, installed and run in CI and locally
+
+- **Date:** 2026-12-27 · **Status:** Proposed (accepted with the ratification of AMD-v1.1.1, DR-020)
+- **Context:** DR-015 and DR-018 chose the tools. Pull request #7 (project skeleton, merge commit
+  `b387f61`) decided how each one is pinned, verified and run. The skeleton specification
+  deferred recording those choices to a governance pull request.
+- **Decision:**
+  - **Go toolchain:** `go 1.27.0` and `toolchain go1.27.5` in `go.mod`. CI installs the toolchain
+    line with `actions/setup-go`, then sets `GOTOOLCHAIN=local` (after setup-go, which otherwise
+    reads the `go` line) and fails when `go env GOVERSION` differs from the pin (principle 1).
+  - **gocover-cobertura v1.6.0:** a `tool` directive in `go.mod`, verified through `go.sum`.
+  - **golangci-lint v2.16.0:** installed by `ci/install-golangci-lint.sh`, which downloads the
+    release over HTTPS only and installs nothing unless the archive matches the SHA-256 recorded
+    in the script for that platform. Configuration in `.golangci.yml`: the `standard` linters plus
+    `errorlint`, `gosec`, `misspell`, `nolintlint` and `unconvert`, the `gofmt` formatter, no
+    limit on reported issues.
+  - **diff-cover 12.0.0:** `ci/requirements-diff-cover.txt`, generated with hashes for every
+    dependency, installed with `--require-hashes --only-binary :all:` into a virtual environment.
+  - **Actions** pinned by full commit SHA: `actions/checkout` v7.0.1, `actions/setup-go` v7.1.0,
+    `actions/setup-python` v7.1.0. Workflow permission `contents: read`, `persist-credentials:
+    false`, setup-go `cache: false` (no state carried between runs).
+  - **Runs:** on every pull request to `master` and every push to `master`, on `ubuntu-26.04` and
+    `macos-26`, without fail-fast. Pull request runs share one concurrency group per pull request
+    and a new push cancels the old run; each push to `master` has its own group (its commit SHA)
+    and is never cancelled.
+  - **Coverage base:** `origin/<target branch>` for pull requests, the previous `master` commit
+    for pushes. The step fails when the base is empty, all zeros or not a known commit.
+  - **Local tasks:** a `Justfile`; `just check` runs the same gates as CI with the same pinned
+    hashes, tools installed in `.tools/` (ignored by Git). The build version reaches the shell
+    through the `DOTCTL_VERSION` environment variable, never pasted into the command line.
+  - **Merge blocking:** `test (ubuntu-26.04)` and `test (macos-26)` are required status checks on
+    `master`, bound to the GitHub Actions app (`app_id` 15368), with branches required to be up to
+    date before merging (`strict`) (maintainer's decision of 2026-12-27; see DR-020).
+- **Why:** principles 1, 2, 3, 5 and 8 require an exact, verified version of every tool, both
+  platforms, and checks that block the merge. Every download is checked against a recorded hash
+  or `go.sum` before use.
+- **Alternatives rejected:**
+  - the official golangci-lint action: its newest release was 6 days old and it installs the
+    latest patch, not an exact version (principle 3);
+  - one concurrency group per ref for pushes: GitHub keeps one pending run per group and replaces
+    older ones, so a push to `master` could land without its coverage check;
+  - setup-go module cache: state carried between runs;
+  - leaving the CI as a non-required check: a red run would not block the merge (principle 5).
+- **Known limits:**
+  - Every recorded hash (golangci-lint, diff-cover and its dependencies, Go toolchain and modules)
+    is trust on first use: it protects against later changes, not against a file already
+    compromised when the hash was taken.
+  - The Python interpreter that runs diff-cover is pinned to `3.13`, not to a patch release.
+  - Runners are selected by label, not by image version. actionlint v1.7.12 does not know the
+    `ubuntu-26.04` label; the label works (run 52098716362).
+- **Open (not decided here):** whether CI should call the `Justfile` instead of repeating its
+  steps; today the two are kept in step by hand.
+- **Evidence:** pull request #7; run 52098716362 on `309ea77` green on both platforms (toolchain
+  matches the pin, all modules verified, golangci-lint 0 issues, changed code 24 lines at 100 %).
+  The tree merged into `master` (`b387f61`) is identical to `309ea77`. Each home-made gate
+  (toolchain pin, coverage threshold, tool hash) was shown failing and passing before the merge;
+  a three-reviewer panel (correctness, security, tests) closed with 9 findings fixed, 0 open.
+
+## DR-020 — AMD-v1.1.1: amendment record (principle 33)
+
+- **Date:** 2026-12-27 · **Status:** Proposed (pending ratification by the maintainer)
+- **Identifier:** AMD-v1.1.1. **Version:** v1.1.1 (PATCH).
+- **Justification:** since pull request #7, CI enforces Definition of Done items D2, D3, D5 and D8,
+  and the maintainer made its two jobs required status checks on `master`. Their enforcement
+  column still says *Pending*, so the Definition of Done no longer records the state of these
+  controls.
+- **Content:** in `governance/definition-of-done.md`, the enforcement of D2, D3, D5 and D8 goes
+  from *Pending* to *Implemented*, naming the mechanism and the evidence (DR-019). D3 records that
+  the Python interpreter running diff-cover is pinned to a minor release only.
+- **Why PATCH:** no principle text changes and no criterion text changes; no guarantee is added,
+  removed or weakened. Only the enforcement column, which records the state of each control,
+  changes.
+- **Impact analysis:**
+  - `verify` and reviewers treat D2, D3, D5 and D8 as automatically verified; hand-made evidence
+    for them is no longer required.
+  - A red CI run blocks the merge into `master`.
+  - Renaming the CI jobs or changing the runner matrix changes the status check names: branch
+    protection must be updated in the same change, or every merge stays blocked. Both are
+    always-human areas (principle 28).
+- **Principles affected:** none changed. Referenced: 2, 3, 5, 8, 28 and 33.
+- **Controls affected:** D2, D3, D5 and D8 (enforcement only).
+- **Documents affected:** `governance/definition-of-done.md`; `governance/constitution.md`
+  (version line and pending-ratification note only); `governance/amendment-log.md`;
+  `governance/decisions.md` (DR-019, DR-020). `REVIEW.md` changes in the same pull request
+  (§3 CI/CD paths and the note on principle numbers) but is not part of the constitution. The wiki
+  mirror `02-DOCS/wiki/sdd/constitution.md` is refreshed after each merge that changes
+  `governance/constitution.md` (principle 30, `REVIEW.md` §4.3).
+- **Migration requirements:** none for code or users. Before this amendment merges, the
+  maintainer configures the required status checks (done on 2026-12-27 through the GitHub API;
+  read back the same day: only `required_status_checks` changed, signed commits still required). After ratification, a follow-up pull request sets the status to ratified,
+  removes "(proposed)" and the pending note, sets DR-019 and DR-020 to *Accepted* and appends the
+  ratification row to the amendment log.
+- **Ratification:** pending. Only the maintainer ratifies, explicitly (principles 31 and 33).
